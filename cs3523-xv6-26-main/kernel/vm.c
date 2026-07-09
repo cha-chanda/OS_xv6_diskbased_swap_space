@@ -570,10 +570,7 @@ swap_in(int pid, uint64 va, char* mem)
     panic("swap_in: page not found");
   }
 
-  // Read from the simulated RAID array while still holding page_lock.
-  // This keeps the swap-in atomic with respect to concurrent swap_out /
-  // swap_copy / swapfree on the same entry.  raid_read only takes
-  // disk_lock so there is no lock-ordering conflict.
+
   if(raid_read(block_id, mem) < 0){
     release(&page_lock);
     panic("swap_in: raid_read failed");

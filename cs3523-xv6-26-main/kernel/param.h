@@ -20,7 +20,7 @@
 // PA4 - disk scheduling + RAID
 #define NSWAPDISKS      4       // Simulated disks for RAID
 #define SIM_DISK_BLOCKS 1024      // Physical blocks per simulated disk (one block == one page)
-#define NDISKREQ        512      // Size of the disk request queue
+#define NDISKREQ        2048      // Size of the disk request queue
 #define DISK_LATENCY_C  5        // Rotational latency constant C
 
 // Disk scheduling policies

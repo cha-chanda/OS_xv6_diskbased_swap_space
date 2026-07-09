@@ -126,6 +126,10 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 .PRECIOUS: %.o
 
 UPROGS=\
+	$U/_PA4_D\
+	$U/_PA4_C\
+	$U/_PA4_B\
+	$U/_PA4_A\
 	$U/_42\
 	$U/_45\
 	$U/_44\

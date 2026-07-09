@@ -328,16 +328,7 @@ virtio_disk_intr()
   release(&disk.vdisk_lock);
 }
 
-// ---------------------------------------------------------------------------
-// PA4: RAID-backed simulated swap disk + disk scheduler
-// ---------------------------------------------------------------------------
-//
-// The assignment requires 4 simulated disks used exclusively as swap backing
-// store, so rather than touching the virtio driver or carving out raw blocks
-// on fs.img we model the four disks with in-kernel byte arrays.  All swap
-// traffic passes through the queue+scheduler below, making the behaviour
-// (ordering, latency, RAID parity, etc.) directly observable.
-// ---------------------------------------------------------------------------
+// PA4 START too much code , it starts here
 
 struct disk_manager_t disk_mgr;
 struct spinlock disk_lock;
@@ -450,8 +441,8 @@ pick_next(void)
     return cur;
   }
 
-  // DISK_SCHED_SSTF: among the best_prio requests, choose the one
-  // whose target block minimises the seek distance on its disk.
+  // DISK_SCHED_SSTF:
+
   int best = -1;
   uint64 best_dist = 0;
   for(int i = disk_mgr.pending_head; i != -1; i = disk_mgr.reqs[i].next){
@@ -510,10 +501,7 @@ exec_req(int idx)
   r->done = 1;
 }
 
-// Submit a single request.  Data is copied synchronously into/out of `buf`
-// when the queue drains.  Not executed immediately: the caller then calls
-// disk_process_all() so the scheduler can reorder pending requests.
-// Lock held by caller.
+
 static int
 disk_submit_locked(int is_write, int disk_id, int block_no, char *buf,
                    int pid, int priority)
@@ -633,10 +621,9 @@ raid0_locate(int logical, int *out_disk, int *out_block)
   *out_block = logical / NSWAPDISKS;
 }
 
-// RAID-1 (really RAID-10 with NSWAPDISKS==4): disks are split into
-// NSWAPDISKS/2 mirror pairs.  Pair p occupies disks (2*p, 2*p+1) and
+// RAID-1 disks are split into
+// NSWAPDISKS/2 mirror pairs.
 // stores its data at physical block = logical / (NSWAPDISKS/2).
-// This avoids the physical-block collisions the old "primary=logical%N,
 // mirror=(logical+1)%N" scheme produced (e.g. logical 0 and logical 3
 // both writing disk 0 block 0).
 static void
@@ -895,14 +882,7 @@ raid_read(int logical, char *buf)
   return 0;
 }
 
-// ---------------------------------------------------------------------------
-// disk_bench: drive enough requests at disk 0 that the scheduler sees a
-// non-trivial pending queue, then drain under the current policy.  The
-// per-RAID-op path drains after every submit, so by itself it's dominated
-// by a queue depth of 1 and SSTF looks no better than FCFS.  This helper
-// queues 2*n requests in a zig-zag pattern (0, N-1, 1, N-2, ...) so SSTF
-// has something to reorder, then lets the scheduler drain them.
-// ---------------------------------------------------------------------------
+
 int
 disk_bench(int n)
 {

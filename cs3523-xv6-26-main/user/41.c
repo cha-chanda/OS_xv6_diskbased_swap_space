@@ -4,7 +4,7 @@
 
 #define PGSIZE 4096
 #define NUM_CHILDREN 4
-#define PAGES_PER_CHILD 250 // 4 * 250 = 1000 pages (Forces massive thrashing)
+#define PAGES_PER_CHILD 450 // 4 * 250 = 1000 pages (Forces massive thrashing)
 
 // The workload that each child will run concurrently
 void run_workload(int child_id, int pipe_write_fd)
@@ -37,6 +37,7 @@ void run_workload(int child_id, int pipe_write_fd)
 
     if (getdiskstats(&d_stats) == 0)
     {
+        
         printf("  -> Child %d | Reads: %lu | Writes: %lu | Avg Latency: %ld ticks\n",
                child_id, d_stats.disk_reads, d_stats.disk_writes, d_stats.avg_disk_latency);
         latency_to_report = d_stats.avg_disk_latency;

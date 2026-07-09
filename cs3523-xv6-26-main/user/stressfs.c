@@ -56,7 +56,7 @@ test_swap(void)
   // virtio queues, init, sh) that we have to allocate well over 500
   // user pages in a single process to guarantee that the page replacer
   // kicks in and evicts some of them to the simulated disks.
-  int npages = 600;
+  int npages = 2000;
   int total  = npages * PGSIZE;
 
   struct vmstats v0, v1;
